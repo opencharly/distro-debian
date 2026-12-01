@@ -27,7 +27,7 @@ Canonical files:
 - `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
 - `README.md` — user overview only; never agent guidance.
 
-## Load these skills first (R0)
+## Load these skills first (C0)
 
 - `/charly-distros:debian` — the Debian 13 base image (uid-1000 create mode).
 - `/charly-distros:debian-builder` — the multi-stage builder image.

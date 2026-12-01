@@ -28,7 +28,7 @@ defaults:
         auto: false
         max_mb: 128
 import: []
-# Disposable R10 test bed for the debian bootstrap VM (kind:check — the
+# Disposable C11 test bed for the debian bootstrap VM (kind:check — the
 # 2026-05 deploy→check unification moved repo-shipped disposable beds out of
 # deploy.yml). disposable: true is the sole authorization for the unattended
 # destroy+rebuild driven by `charly check run check-debian-debootstrap-vm`.
