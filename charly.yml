@@ -52,8 +52,9 @@ check-debian-debootstrap-vm:
             # `the "vm" deploy substrate is not available in this project - its deploy plugin
             # (plugin-deploy-vm) is not in the candy closure`. Same line, same measured error and
             # same remedy as distro-ubuntu's check-ubuntu-debootstrap-vm and charly-ubuntu's
-            # check-ubuntu-repo. opencharly/charly#1181.
-            - '@github.com/opencharly/plugin-deploy-vm/candy/plugin-deploy-vm:v2026.314.0712'
+            # check-ubuntu-repo. opencharly/charly#1181. This release reaches the guest on the
+            # deployment's recorded `ssh` publication (D-PUB-3), the port it derives at create.
+            - '@github.com/opencharly/plugin-deploy-vm/candy/plugin-deploy-vm:v2026.336.2345'
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
@@ -129,7 +130,6 @@ debian-debootstrap:
             mode: user
         ssh:
             user: debian
-            port_auto: true
             key_source: generate
         cloud_init:
             users:
