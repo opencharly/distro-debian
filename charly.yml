@@ -129,7 +129,6 @@ debian-debootstrap:
             mode: user
         ssh:
             user: debian
-            port_auto: true
             key_source: generate
         cloud_init:
             users:
