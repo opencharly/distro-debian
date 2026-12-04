@@ -1,6 +1,11 @@
 debian-builder:
     candy:
         base: debian
+        platform:
+            - linux/amd64
+        merge:
+            auto: false
+            max_mb: 128
         produce:
             - pixi
             - npm
