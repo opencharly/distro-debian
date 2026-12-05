@@ -20,6 +20,23 @@
 default:
     image_registry: ghcr.io/opencharly
 import: []
+check-debian-core:
+    vm:
+        from: debian-debootstrap
+        disposable: true
+        lifecycle: dev
+        description: The Debian core check box — a VM bootstrapped by debootstrap from debian-debootstrap-builder. It has no plan of its own; every check comes from the shared distro-core candy.
+        add_candy:
+            # The shared core checks every distro's core check box runs.
+            - '@github.com/opencharly/layer-charly-check/candy/distro-core:v2026.339.1238'
+            # The VM deploy substrate must be in the box's own candy closure; this release runs the
+            # walk and the rebuild under the deploy's options (D-CHK-4).
+            - '@github.com/opencharly/plugin-deploy-vm/candy/plugin-deploy-vm:v2026.339.0308'
+        install_opts:
+            allow_repo_changes: true
+            allow_root_tasks: true
+            skip_incompatible: true
+
 # Disposable C11 test bed for the debian bootstrap VM (kind:check — the
 # 2026-05 deploy→check unification moved repo-shipped disposable beds out of
 # deploy.yml). disposable: true is the sole authorization for the unattended
