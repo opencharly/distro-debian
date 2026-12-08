@@ -46,14 +46,11 @@ check-debian-debootstrap-vm:
         from: debian-debootstrap
         disposable: true
         lifecycle: dev
-        description: Sole proof the charly toolchain installs on a from-scratch debootstrap Debian 13 VM — the charly candy's copy step lands the binary at /usr/bin/charly, the composed virtualization/gocryptfs/socat layers install their deps, and the tailscale apt-repo distro-cascade deterministically picks debian/trixie. Boots a debootstrap Debian 13 rootfs as a libvirt/QEMU VM (uefi-insecure, an auto-allocated ssh port), overlays the charly candy via add_candy, then runs four guest command checks — the binary present and executable at /usr/bin/charly (CHARLY-BINARY-OK), the welded command plugins dispatching project-less (WELDED-CMD-PROJECT-LESS-OK), the tailscale package installed (TAILSCALE-PKG-OK), and a grep asserting tailscale.list resolved to 'debian trixie'.
-        # charly binary install witness: the charly candy's copy step lands the
-        # in-development binary at /usr/bin/charly (the localpkg package install is
-        # removed by the remove-candy-localpkg cutover). tailscale is NOT in the
-        # binary — the charly candy supplies it via the tailscale apt repo, so it
-        # must ALSO be present after deploy, which the tailscale-package-installed
-        # check below asserts directly (the sources.list grep proves only that the
-        # right suite was selected, not that the package landed).
+        description: Proves the debootstrap Debian 13 VM deploy installs the charly stack and the tailscale apt-repo cascade deterministically picks debian/trixie. Boots a debootstrap Debian 13 rootfs as a libvirt/QEMU VM (uefi-insecure, an auto-allocated ssh port), overlays the charly candy via add_candy, then runs two guest subject checks — the tailscale package installed (TAILSCALE-PKG-OK) and a grep asserting tailscale.list resolved to 'debian trixie'. The charly-install and welded-command assertions are NOT restated here — they are the shared distro-core candy's checks, run by this repo's check-debian-core box (D-CHK-1 parity — one home per check).
+        # tailscale is NOT in the charly binary — the charly candy supplies it via the
+        # tailscale apt repo, so it must be present after deploy, which the
+        # tailscale-package-installed check below asserts directly (the sources.list grep
+        # proves only that the right suite was selected, not that the package landed).
         add_candy:
             - '@github.com/opencharly/layer-charly:v2026.336.1912'
             # The bed deploys onto a VM, so the "vm" deploy substrate must be in this bed's own
@@ -69,21 +66,6 @@ check-debian-debootstrap-vm:
             allow_root_tasks: true
             skip_incompatible: true # skip composed layers lacking a guest-format section; the charly candy's copy step + composed layers install the binary and deps
         plan:
-            - check: |
-                command=test -x /usr/bin/charly &&
-                /usr/bin/charly version &&
-                echo CHARLY-BINARY-OK
-              id: charly-binary-installed
-              description: charly binary installed on the guest AT /usr/bin/charly via the charly candy's copy step (the localpkg package install is removed by the remove-candy-localpkg cutover). Path-anchored deliberately — an unanchored `command -v charly` would also be satisfied by the host binary the deploy stages under /tmp, so it cannot prove the copy step landed the file at its destination.
-              stdout:
-                - contains: CHARLY-BINARY-OK
-              exit_status: 0
-              context:
-                - runtime
-              command: |
-                test -x /usr/bin/charly &&
-                /usr/bin/charly version &&
-                echo CHARLY-BINARY-OK
             - check: command=dpkg -s tailscale >/dev/null 2>&1 && echo TAILSCALE-PKG-OK
               id: tailscale-package-installed
               description: the tailscale PACKAGE reached the guest via the charly candy's tailscale apt repo — tailscale is not in the charly binary, so the apt-repo cascade delivering it is exactly what this bed exists to prove. Asserting the sources.list entry alone would prove the repo was configured, not that the package installed.
@@ -93,18 +75,6 @@ check-debian-debootstrap-vm:
               context:
                 - runtime
               command: dpkg -s tailscale >/dev/null 2>&1 && echo TAILSCALE-PKG-OK
-            - check: the welded command plugins dispatch project-less from the installed charly binary
-              id: welded-command-project-less
-              description: the charly binary's compiled-in command:<word> plugins (doctor/vm/clean/…) dispatch project-less from /tmp on the installed binary
-              stdout:
-                - contains: WELDED-CMD-PROJECT-LESS-OK
-              exit_status: 0
-              context:
-                - runtime
-              command: |
-                cd /tmp &&
-                /usr/bin/charly doctor 2>/dev/null | grep -q 'Summary:' &&
-                echo WELDED-CMD-PROJECT-LESS-OK
             - check: command=grep -h 'pkgs[.]tailscale[.]com/stable/debian trixie' /etc/apt/sources.list.d/tailscale.list
               id: tailscale-repo-suite-debian-trixie
               description: distro-cascade resolves the debian/trixie tailscale apt repo (not ubuntu/noble) deterministically
