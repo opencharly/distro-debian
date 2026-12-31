@@ -17,9 +17,10 @@
 #  Directly buildable: `charly box build debian` (the build verb defaults to this
 #  charly.yml). From the parent repo: `charly -C box/debian box build
 #  debian`, or anywhere: `charly --repo opencharly/distro-debian box build debian`.
+repo: github.com/opencharly/distro-debian
 default:
     image_registry: ghcr.io/opencharly
-import: []
+import: {}
 check-debian-core:
     vm:
         from: debian-debootstrap
@@ -120,11 +121,7 @@ debian-debootstrap:
                 - systemctl enable --now qemu-guest-agent
                 # Diagnostic: write boot state to /boot for post-mortem mount.
                 - "{ ip a; echo ===listen===; ss -tlnp; echo ===ssh===; systemctl status ssh --no-pager; } > /boot/charly-diag.txt 2>&1"
-discover:
-    - path: box
-      recursive: true
-    - path: candy
-      recursive: true
+discover: [box, candy]
 
 # ---------------------------------------------------------------------------
 # The verb/schema skills this repo's own candy owns — routing only.
